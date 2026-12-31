@@ -1,7 +1,7 @@
 import type { Product } from '../types';
 
 // Backend API URL - default to localhost:5000, falls back to environment variable
-const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const BACKEND_URL = import.meta.env.VITE_API_URL || '/api';
 const FALLBACK_API_URL = 'https://fakestoreapi.com';
 
 // Try to fetch from backend first, fall back to Fake Store API
