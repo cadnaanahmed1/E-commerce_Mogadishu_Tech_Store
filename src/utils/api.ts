@@ -1,6 +1,6 @@
 import type { Product } from '../types';
 
-// Backend API URL - default to localhost:5000, falls back to environment variable
+// Backend API URL: VITE_API_URL if set, otherwise /api on the same origin
 const BACKEND_URL = import.meta.env.VITE_API_URL || '/api';
 const FALLBACK_API_URL = 'https://fakestoreapi.com';
 
@@ -41,17 +41,23 @@ const fetchWithFallback = async (url: string): Promise<any> => {
   return fallbackResponse.json();
 };
 
+// The backend identifies products by MongoDB's _id, Fake Store API by id
+const toProduct = (product: Product & { _id?: string }): Product => ({
+  ...product,
+  id: product._id ?? product.id,
+});
+
 export const fetchProducts = async (): Promise<Product[]> => {
   const data = await fetchWithFallback('/products');
 
   // Backend returns { success: true, count, data: [...] }
   // Fake Store API returns array directly
   if (Array.isArray(data)) {
-    return data;
+    return data.map(toProduct);
   }
 
   if (data && data.data && Array.isArray(data.data)) {
-    return data.data;
+    return data.data.map(toProduct);
   }
 
   throw new Error('Failed to fetch products');
@@ -63,11 +69,11 @@ export const fetchProductById = async (id: string): Promise<Product> => {
   // Backend returns { success: true, data: {...} }
   // Fake Store API returns object directly
   if (data && typeof data === 'object' && data.data) {
-    return data.data;
+    return toProduct(data.data);
   }
 
   if (typeof data === 'object') {
-    return data;
+    return toProduct(data);
   }
 
   throw new Error('Failed to fetch product');
@@ -82,7 +88,7 @@ export const fetchCategories = async (): Promise<string[]> => {
 
 export const createOrder = async (orderData: {
   items: Array<{
-    productId: number;
+    productId: Product['id'];
     title: string;
     price: number;
     quantity: number;
