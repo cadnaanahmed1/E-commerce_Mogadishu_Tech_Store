@@ -45,7 +45,8 @@ const productSchema = new mongoose.Schema({
     min: [0, 'Stock cannot be negative']
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true } // the storefront reads `id`, not `_id`
 });
 
 // Index for faster queries
