@@ -6,7 +6,7 @@ import type { CartItem, Product } from '../types';
 interface CartContextType {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
-  removeFromCart: (productId: number) => void;
+  removeFromCart: (productId: Product['id']) => void;
   getCartTotal: () => number; // Changed to number
   getCartItemCount: () => number;
   clearCart: () => void;
@@ -29,7 +29,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const removeFromCart = (productId: number) => {
+  const removeFromCart = (productId: Product['id']) => {
     setCartItems(prevItems => prevItems.filter(item => item.id !== productId));
   };
   
